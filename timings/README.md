@@ -12,7 +12,7 @@ To run timings:
   bash run.sh cpu
   
   # On GPU system
-  bash prepare.sh cpu  
+  bash prepare.sh gpu
   bash run.sh gpu
 ```
 
