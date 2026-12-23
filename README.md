@@ -29,6 +29,7 @@ results/
     <descriptor>/<defect type>/<FE|ZPL>/   published optimization results, MAEs of the Table 3 models,
                                            learning curves, scatter data
     feature_analysis/, mlip_timing/        results of feature_analysis.py and mlip_timing.py
+timings/                                   prepare.sh, run.sh: the timings of mlip_timing.py on dedicated nodes
 requirements.txt
 ```
 
@@ -241,6 +242,18 @@ python feature_analysis.py tables                     # -> results/tables/featur
 --calculator {chgnet,mace}` relaxes four example defects in the 576-atom supercell with a
 universal MLIP; it needs `ase`, `torch`, `chgnet` and `mace-torch`, which are not in
 `requirements.txt` (versions used: see the docstring).
+
+To make these timings on dedicated cluster nodes, use the scripts in `timings/`:
+
+```
+cd timings
+bash prepare.sh cpu     # needs network; builds the Python environments in timings/env/cpu
+bash run.sh cpu         # on the node: writes timings/timings_cpu.json
+bash prepare.sh gpu     # on a machine with the architecture of the GPU node
+bash run.sh gpu         # on the GPU node: writes timings/timings_gpu.json
+```
+
+The settings and the notes on GPU nodes with ARM processors are in the headers of the scripts.
 
 ## The best models
 

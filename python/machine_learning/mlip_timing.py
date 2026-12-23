@@ -16,8 +16,8 @@ other devices than cpu). With --out_dir (before the command) they go to another 
 
   python mlip_timing.py --out_dir DIR collect --kind cpu --output timings_cpu.json
 
-gathers them in one JSON file together with a description of the machine (for runs on dedicated
-cluster nodes).
+gathers them in one JSON file together with a description of the machine. The scripts in the
+directory timings of the repository use this for runs on dedicated cluster nodes.
 """
 
 import argparse
