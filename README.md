@@ -22,9 +22,13 @@ python/machine_learning/      all scripts (run from any directory)
     common.py                 paths, constants, dataset loading
     input_parameters.py       input-parameter (feature) lists of the descriptors
     cv_models.py              per-fold model weights: train, evaluate, load_model
+    feature_analysis.py       contribution of the descriptor components (ablation, permutation importance,
+                              elemental properties as input parameters)
+    mlip_timing.py            cost of a prediction compared with a relaxation with a universal MLIP
 results/
     <descriptor>/<defect type>/<FE|ZPL>/   published optimization results, MAEs of the Table 3 models,
                                            learning curves, scatter data
+    feature_analysis/, mlip_timing/        results of feature_analysis.py and mlip_timing.py
 requirements.txt
 ```
 
@@ -96,6 +100,8 @@ repository. The rule above reproduces every `cleaned` file exactly from `origina
 | Fig. 4 (scatter plots) | `plot.py` | `results_scatter.toml` (predictions from `weights/` with `--from-weights`) | `results/figures/scatter_{1-4}.pdf`, `scatter_legend.pdf` |
 | Supplementary: ridge / kernel ridge optimization | `plot.py` | `optim_results_{linear,kernel}*.toml` | `results/figures/supplementary/*_optim_{linear,kernel}*.pdf` |
 | Supplementary: MLP optimization | `neural_heatmaps.py` | `optim_results_neural.db` | `results/figures/supplementary/*_neural_heatmap_*.pdf` |
+| Table 5 and Supplementary: contribution of the descriptor components, elemental properties | `feature_analysis.py` | `data/*_cleaned.csv`, `weights/` of the four best models | `results/feature_analysis/*.toml`, `results/tables/feature_*.tex` |
+| Supplementary: cost of MLIP relaxations | `mlip_timing.py` | `weights/` of the four best models | `results/mlip_timing/*.toml`, `results/tables/mlip_timing.tex` |
 
 Panels (a)–(d) of Figs. 3 and 4, and files `_1` … `_4`, are VS FE, VS ZPL, I FE and I ZPL.
 The table and figure scripts only read the files in `results/`, so they can be rerun at once
@@ -204,6 +210,37 @@ scripts are needed.
    ```
 
 To write results somewhere other than `results/`, set `MLDEFECTS_RESULTS_DIR`.
+
+## Feature analysis and MLIP cost comparison
+
+`feature_analysis.py` evaluates how much the components of the descriptors (atomic number
+representations, distance, charge, spin) contribute to the predictions, with the same 10-fold
+cross-validation as the rest of the paper:
+
+```
+python feature_analysis.py ablation-kernel --defect_type vacancy-substitutional --jobs 14   # about 30 min
+python feature_analysis.py ablation-kernel --defect_type interstitial --grid local --jobs 8 # several hours, 13 GB of RAM
+python feature_analysis.py ablation-neural --defect_type vacancy-substitutional --target_variable FE --jobs 10
+python feature_analysis.py permutation                # the four best models, from their weights
+python feature_analysis.py elements --defect_type vacancy-substitutional --jobs 12
+python feature_analysis.py elements-neural --defect_type vacancy-substitutional --target_variable FE --jobs 12
+python feature_analysis.py tables                     # -> results/tables/feature_*.tex, mlip_timing.tex
+```
+
+* `ablation-kernel` retrains kernel ridge (unscaled) with one component of the Atomic Descriptor
+  removed and re-optimizes alpha and gamma: over the full grid of the paper for vacancies and
+  substitutions, and over the grid points next to the Table 3 optimum for interstitials (selected
+  on two folds, evaluated on all ten; see `LOCAL_GRID`). Its kernel ridge implementation solves
+  all alphas and both targets from one kernel matrix and reproduces the Table 3 values.
+* `ablation-neural` does the same for the MLP with the Table 3 hyperparameters.
+* `permutation` permutes one component among the test samples of each fold.
+* `elements`, `elements-neural` replace the atomic numbers by elemental properties (table
+  `ELEMENTS` in the script).
+
+`mlip_timing.py models` times predictions of the four best models. `mlip_timing.py relax
+--calculator {chgnet,mace}` relaxes four example defects in the 576-atom supercell with a
+universal MLIP; it needs `ase`, `torch`, `chgnet` and `mace-torch`, which are not in
+`requirements.txt` (versions used: see the docstring).
 
 ## The best models
 
