@@ -11,15 +11,18 @@
 #
 # Settings (environment variables):
 #   PYTHON           Python 3.10-3.12 interpreter (3.12 recommended)                [python3]
-#   TORCH_SPEC       torch requirement              [cpu: torch==2.5.1, gpu: torch==2.6.0]
-#   TORCH_INDEX_URL  wheel index of torch           [cpu: .../whl/cpu, gpu: .../whl/cu126]
+#   TORCH_SPEC       torch requirement     [torch==2.5.1; gpu on aarch64: torch==2.6.0]
+#   TORCH_INDEX_URL  wheel index of torch  [cpu: .../whl/cpu; gpu: .../whl/cu118 (x86_64), .../whl/cu126 (aarch64)]
 #   USE_SITE_TORCH   1: use the torch of the loaded site module / PYTHON instead of installing one
 #                    (the environment is then created with --system-site-packages)
 #
 # Notes on the GPU environment:
-# * torch 2.5.1, used for the CPU timings, has no CUDA build for aarch64; 2.6.0 with CUDA 12.6 is the
-#   closest one that has (for x86_64 and aarch64). For an older NVIDIA driver, or if the cluster
-#   provides its own torch, set TORCH_SPEC / TORCH_INDEX_URL or USE_SITE_TORCH=1.
+# * On x86_64 it has the torch version of the CPU timings (2.5.1), in the build for CUDA 11.8, which
+#   also runs with old NVIDIA drivers; .../whl/cu121 and .../whl/cu124 have builds for newer CUDA.
+# * torch 2.5.1 has no CUDA build for aarch64; there, 2.6.0 with CUDA 12.6 is used, the closest one
+#   that has.
+# * If the cluster provides its own torch, or these builds do not fit its driver, set TORCH_SPEC /
+#   TORCH_INDEX_URL or USE_SITE_TORCH=1.
 # * chgnet 0.4.2 has no aarch64 wheel and is compiled from source there (needs a C compiler). If
 #   that fails, the preparation goes on without it and the timings are made for MACE-MP-0 only.
 
@@ -37,18 +40,21 @@ REPO=$(cd "$HERE/.." && pwd)
 
 PYTHON=${PYTHON:-python3}
 USE_SITE_TORCH=${USE_SITE_TORCH:-0}
+ARCH=$(uname -m)
 if [ "$KIND" = cpu ]; then
     TORCH_SPEC=${TORCH_SPEC:-torch==2.5.1}
     TORCH_INDEX_URL=${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
-else
+elif [ "$ARCH" = aarch64 ]; then
     TORCH_SPEC=${TORCH_SPEC:-torch==2.6.0}
     TORCH_INDEX_URL=${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu126}
+else
+    TORCH_SPEC=${TORCH_SPEC:-torch==2.5.1}
+    TORCH_INDEX_URL=${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu118}
 fi
 # versions with which the timings of the manuscript were first made
 MACE_PACKAGES="ase==3.30.0 mace-torch==0.3.17 toml==0.10.2"
 CHGNET_PACKAGE="chgnet==0.4.2"
 
-ARCH=$(uname -m)
 ENV_DIR=$HERE/env/$KIND
 
 "$PYTHON" -c 'import sys; sys.exit(not ((3, 10) <= sys.version_info[:2] <= (3, 12)))' \
