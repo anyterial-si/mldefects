@@ -11,13 +11,24 @@ chgnet 0.4.2. The supercell is the 6x6x2 supercell of 4H-SiC (576 atoms) used in
 ideal lattice positions; the atoms are relaxed at fixed cell with the neutral ground-state potential,
 which is all a universal MLIP provides (no charge state, spin state or excited state).
 
-Results: results/mlip_timing/{models,relax_<calculator>}.toml
+Results: results/mlip_timing/{models,relax_<calculator>}.toml (relax_<calculator>_<device>.toml for
+other devices than cpu). With --out_dir (before the command) they go to another directory, and
+
+  python mlip_timing.py --out_dir DIR collect --kind cpu --output timings_cpu.json
+
+gathers them in one JSON file together with a description of the machine (for runs on dedicated
+cluster nodes).
 """
 
 import argparse
+import datetime
+import importlib.metadata
+import json
 import os
 import platform
+import subprocess
 import time
+from pathlib import Path
 
 import numpy as np
 import toml
@@ -25,6 +36,22 @@ import toml
 from common import RESULTS_DIR, ensure_dir
 
 OUT_DIR = RESULTS_DIR / "mlip_timing"
+DEFECTS = ["host", "Vac_C", "Vac_Si+Vac_C", "Vac_Si+N_C", "Vac_Si+Int_C"]
+
+
+def versions(*packages):
+    """Installed versions of the packages (None where not installed), and of Python."""
+    found = {"python": platform.python_version()}
+    for package in packages:
+        try:
+            found[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            found[package] = None
+    return found
+
+
+def load_average():
+    return " ".join(f"{value:.2f}" for value in os.getloadavg())
 
 # PBE lattice parameters of 4H-SiC (Angstrom)
 A, C = 3.0945, 10.1320
@@ -96,8 +123,13 @@ def relax(name, threads, fmax, max_steps, device="cpu"):
     torch.set_num_threads(threads)
     calc = calculator(name, device)
     output = f"relax_{name}.toml" if device == "cpu" else f"relax_{name}_{device}.toml"
-    content = {"calculator": name, "device": device, "threads": threads, "fmax": fmax, "machine": platform.processor() or platform.machine(),
-               "torch": str(torch.__version__)}
+    content = {"calculator": name, "device": device, "threads": threads, "fmax": fmax, "max_steps": max_steps,
+               "machine": platform.processor() or platform.machine(), "torch": str(torch.__version__),
+               "software": versions("torch", "ase", "mace-torch", "chgnet", "e3nn", "pymatgen", "numpy", "scipy"),
+               "load_average_start": load_average()}
+    if device.startswith("cuda"):
+        content["gpu"] = torch.cuda.get_device_name(torch.cuda.current_device())
+        content["cuda"] = str(torch.version.cuda)
     for label, atoms in defects().items():
         atoms.calc = calc
         atoms.get_potential_energy()   # first call (not timed): model start-up
@@ -134,7 +166,8 @@ def models(repeats):
     from cv_models import load_model
     from feature_analysis import BEST
     from input_parameters import FEATURES
-    content = {"machine": platform.processor() or platform.machine(), "threads": 1}
+    content = {"machine": platform.processor() or platform.machine(), "threads": 1,
+               "software": versions("numpy", "scipy", "scikit-learn", "pandas"), "load_average_start": load_average()}
     with threadpool_limits(1):
         for (defect_type, target_variable), (descriptor, model, scaling) in BEST.items():
             data, _ = load_datasets(descriptor, defect_type)
@@ -153,20 +186,60 @@ def models(repeats):
         toml.dump(content, file)
 
 
+def collect(kind, output):
+    """One JSON file with the results in OUT_DIR and a description of the machine they were made on."""
+    def command(*arguments):
+        try:
+            return subprocess.run(arguments, capture_output=True, text=True, timeout=60, check=False).stdout.strip()
+        except OSError:
+            return ""
+    cpu = sorted({line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo", encoding="utf-8")
+                  if line.lower().startswith(("model name", "cpu part", "cpu implementer"))})
+    memory = [line.split()[1] for line in open("/proc/meminfo", encoding="utf-8") if line.startswith("MemTotal")]
+    hardware = {"machine": platform.machine(), "cpu": cpu, "lscpu_model": command("sh", "-c", "lscpu | grep -i 'model name'"),
+                "logical_cpus": os.cpu_count(), "cpus_available": len(os.sched_getaffinity(0)),
+                "memory_GiB": round(int(memory[0]) / 2**20, 1) if memory else None, "load_average_end": load_average(),
+                "slurm": {key: value for key, value in os.environ.items() if key in (
+                    "SLURM_CPUS_ON_NODE", "SLURM_CPUS_PER_TASK", "SLURM_JOB_CPUS_PER_NODE", "SLURM_NTASKS",
+                    "SLURM_JOB_PARTITION", "SLURM_JOB_GPUS", "SLURM_GPUS_ON_NODE")}}
+    if kind == "gpu":
+        hardware["nvidia_smi"] = command("nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader")
+    relax = {path.stem.removeprefix("relax_"): toml.load(path) for path in sorted(OUT_DIR.glob("relax_*.toml"))}
+    models_path = OUT_DIR / "models.toml"
+    content = {"kind": kind, "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+               "complete": bool(relax) and all(defect in result for result in relax.values() for defect in DEFECTS)
+               and (kind != "cpu" or models_path.exists()),
+               "hardware": hardware,
+               "code": {"commit": command("git", "-C", str(Path(__file__).parent), "rev-parse", "HEAD"),
+                        "modified": command("git", "-C", str(Path(__file__).parent), "status", "--porcelain", ".")},
+               "models": toml.load(models_path) if models_path.exists() else None, "relax": relax}
+    with open(output, "w", encoding="utf-8") as file:
+        json.dump(content, file, indent=2)
+    print(f"wrote {output} (complete: {content['complete']}; relaxations: {', '.join(relax) or 'none'})")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out_dir", help="directory of the results instead of results/mlip_timing")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("models")
     p.add_argument("--repeats", type=int, default=5)
     p = sub.add_parser("relax")
     p.add_argument("--calculator", choices=["mace", "chgnet"], required=True)
-    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--threads", type=int, default=1)
     p.add_argument("--fmax", type=float, default=0.01, help="force convergence criterion (eV/Angstrom)")
-    p.add_argument("--max_steps", type=int, default=500)
+    p.add_argument("--max_steps", type=int, default=300)
     p.add_argument("--device", default="cpu", help="torch device, e.g. cpu or cuda (results of other devices than cpu go to relax_<calculator>_<device>.toml)")
+    p = sub.add_parser("collect")
+    p.add_argument("--kind", choices=["cpu", "gpu"], required=True)
+    p.add_argument("--output", required=True, help="JSON file to write")
     args = parser.parse_args()
+    if args.out_dir:
+        OUT_DIR = Path(args.out_dir)
     if args.command == "models":
         models(args.repeats)
+    elif args.command == "collect":
+        collect(args.kind, args.output)
     else:
         os.environ.setdefault("OMP_NUM_THREADS", str(args.threads))
         relax(args.calculator, args.threads, args.fmax, args.max_steps, args.device)
