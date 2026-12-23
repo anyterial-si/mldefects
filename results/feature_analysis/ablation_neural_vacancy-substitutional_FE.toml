@@ -1,0 +1,283 @@
+descriptor = "sic_no_wyckoff"
+defect_type = "vacancy-substitutional"
+target_variable = "FE"
+
+[hyperparameters]
+hidden_layer_sizes = [ 24, 24, 24, 24, 24, 24, 24, 24,]
+activation = "tanh"
+solver = "lbfgs"
+alpha = 0.01
+max_iter = 9999999999999
+tol = 0.0001
+max_fun = 9999999999999
+random_state = 42
+
+[full]
+mae = 0.4606858182908248
+mae_train = 0.2720995792198915
+
+[without_species]
+mae = 2.966313694992713
+mae_train = 2.770179520995841
+
+[without_distance]
+mae = 1.6938210715377853
+mae_train = 1.2748102942982005
+
+[without_charge]
+mae = 11.94781048341616
+mae_train = 3.035517054592298
+
+[without_spin]
+mae = 0.5074514751361743
+mae_train = 0.3910622246178132
+
+[full.folds.9]
+test = 0.4927988535504382
+train = 0.2847268794300682
+n_iter = 25712
+
+[full.folds.1]
+test = 0.45585201398291164
+train = 0.31445443057571
+n_iter = 25658
+
+[full.folds.4]
+test = 0.4359725442075575
+train = 0.2741928309265213
+n_iter = 29900
+
+[full.folds.6]
+test = 0.4193596872806683
+train = 0.24116036670752117
+n_iter = 29934
+
+[full.folds.3]
+test = 0.448056117673934
+train = 0.30480813341857177
+n_iter = 33518
+
+[full.folds.7]
+test = 0.41426258442860214
+train = 0.27803129312011055
+n_iter = 33685
+
+[full.folds.2]
+test = 0.44384099293404605
+train = 0.27176636705306684
+n_iter = 32277
+
+[full.folds.10]
+test = 0.47796417193057783
+train = 0.2431908282955251
+n_iter = 32475
+
+[full.folds.5]
+test = 0.49358314370015904
+train = 0.25001652084724674
+n_iter = 34713
+
+[full.folds.8]
+test = 0.525168073219353
+train = 0.25864814182457324
+n_iter = 42095
+
+[without_species.folds.1]
+test = 3.0087149019257082
+train = 2.7587702044628983
+n_iter = 12522
+
+[without_species.folds.5]
+test = 2.9214853312709947
+train = 2.779055172669983
+n_iter = 9777
+
+[without_species.folds.3]
+test = 2.944334086204915
+train = 2.775712504363512
+n_iter = 14702
+
+[without_species.folds.9]
+test = 3.1153140946690865
+train = 2.751392692631459
+n_iter = 9946
+
+[without_species.folds.2]
+test = 2.846474573886866
+train = 2.770395832080412
+n_iter = 19036
+
+[without_species.folds.4]
+test = 2.9357152466066996
+train = 2.7792537200824468
+n_iter = 15262
+
+[without_species.folds.7]
+test = 2.990692598874601
+train = 2.7667028564658356
+n_iter = 14079
+
+[without_species.folds.6]
+test = 2.985129429810468
+train = 2.7692243975267723
+n_iter = 14132
+
+[without_species.folds.8]
+test = 3.040153464085364
+train = 2.756376704474533
+n_iter = 14664
+
+[without_species.folds.10]
+test = 2.8751232225924306
+train = 2.794911125200559
+n_iter = 15656
+
+[without_distance.folds.4]
+test = 1.7746229924528487
+train = 1.2497559527197497
+n_iter = 20422
+
+[without_distance.folds.6]
+test = 1.6013009846005155
+train = 1.2678435993184398
+n_iter = 22467
+
+[without_distance.folds.7]
+test = 1.7194415697582033
+train = 1.2460455247361006
+n_iter = 23408
+
+[without_distance.folds.3]
+test = 1.7356782495067102
+train = 1.2701229256004647
+n_iter = 26874
+
+[without_distance.folds.5]
+test = 1.6858817820644734
+train = 1.2889904623980564
+n_iter = 27516
+
+[without_distance.folds.2]
+test = 1.6978925796464563
+train = 1.2680657158680892
+n_iter = 29604
+
+[without_distance.folds.1]
+test = 1.6498678221449403
+train = 1.3003881320841468
+n_iter = 30088
+
+[without_distance.folds.9]
+test = 1.7067913655353701
+train = 1.255185568138284
+n_iter = 31257
+
+[without_distance.folds.10]
+test = 1.6286825538185628
+train = 1.3038585480791316
+n_iter = 31610
+
+[without_distance.folds.8]
+test = 1.7380508158497714
+train = 1.2978465140395419
+n_iter = 40483
+
+[without_charge.folds.9]
+test = 10.634369977110492
+train = 3.116349458524287
+n_iter = 49447
+
+[without_charge.folds.3]
+test = 12.305136397463402
+train = 3.0583773724824512
+n_iter = 82999
+
+[without_charge.folds.8]
+test = 12.598192507573843
+train = 3.0408148035726312
+n_iter = 79652
+
+[without_charge.folds.7]
+test = 11.042543352272489
+train = 3.021131969530219
+n_iter = 84264
+
+[without_charge.folds.6]
+test = 12.655962425274586
+train = 2.9700819046128624
+n_iter = 86480
+
+[without_charge.folds.5]
+test = 11.945820193608286
+train = 3.0295835724466453
+n_iter = 87499
+
+[without_charge.folds.2]
+test = 13.422486048796836
+train = 3.0543113790974714
+n_iter = 111731
+
+[without_charge.folds.1]
+test = 12.99034828207779
+train = 2.9336101954279785
+n_iter = 125300
+
+[without_charge.folds.4]
+test = 10.291117082355372
+train = 3.0509548740997827
+n_iter = 120332
+
+[without_charge.folds.10]
+test = 11.592128567628507
+train = 3.079955016128649
+n_iter = 108913
+
+[without_spin.folds.1]
+test = 0.5074000770224807
+train = 0.35903048800982795
+n_iter = 47852
+
+[without_spin.folds.2]
+test = 0.49238603983790896
+train = 0.4070626036156222
+n_iter = 32055
+
+[without_spin.folds.3]
+test = 0.4369372596247925
+train = 0.35300606187114336
+n_iter = 30593
+
+[without_spin.folds.6]
+test = 0.5259313069723165
+train = 0.42404770426699634
+n_iter = 27014
+
+[without_spin.folds.5]
+test = 0.5586391483376543
+train = 0.4166286728536518
+n_iter = 28307
+
+[without_spin.folds.4]
+test = 0.5014803637988655
+train = 0.4054729485834927
+n_iter = 46971
+
+[without_spin.folds.8]
+test = 0.5155598461085807
+train = 0.37861167779813676
+n_iter = 27233
+
+[without_spin.folds.7]
+test = 0.4471351186963215
+train = 0.3706873499732842
+n_iter = 32017
+
+[without_spin.folds.9]
+test = 0.4702992301765427
+train = 0.3572145513177159
+n_iter = 29119
+
+[without_spin.folds.10]
+test = 0.6187463607862801
+train = 0.4388601878882616
+n_iter = 38403

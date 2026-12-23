@@ -1,0 +1,22 @@
+machine = "x86_64"
+threads = 1
+
+[vacancy-substitutional_FE]
+descriptor = "sic_no_wyckoff"
+model = "neural"
+cpu_s_per_prediction = 3.1327654999999675e-6
+
+[vacancy-substitutional_ZPL]
+descriptor = "sic_no_wyckoff"
+model = "kernel"
+cpu_s_per_prediction = 0.00015798810249999996
+
+[interstitial_FE]
+descriptor = "sic_wyckoff"
+model = "neural"
+cpu_s_per_prediction = 7.861149999999651e-6
+
+[interstitial_ZPL]
+descriptor = "sic_no_wyckoff"
+model = "kernel"
+cpu_s_per_prediction = 0.00101186852

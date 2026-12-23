@@ -1,0 +1,84 @@
+calculator = "mace"
+threads = 4
+fmax = 0.01
+machine = "x86_64"
+torch = "2.5.1+cpu"
+
+[host]
+atoms = 576
+converged = true
+steps = 2
+wall_s = 76.15380239096703
+cpu_s = 123.858770748
+wall_s_per_step = 38.076901195483515
+energy = -4339.920732688532
+fmax_initial = 0.08918110608433338
+fmax_final = 0.00428875276603692
+"steps_to_fmax_0.05" = 2
+"cpu_s_to_fmax_0.05" = 123.857665289
+"wall_s_to_fmax_0.05" = 76.14969806699082
+"steps_to_fmax_0.01" = 2
+"cpu_s_to_fmax_0.01" = 123.857665289
+"wall_s_to_fmax_0.01" = 76.14969806699082
+
+[Vac_C]
+atoms = 575
+converged = true
+steps = 6
+wall_s = 211.90446539601544
+cpu_s = 356.98644276100003
+wall_s_per_step = 35.317410899335904
+energy = -4328.519899187565
+fmax_initial = 0.16025883175133143
+fmax_final = 0.007223030845081556
+"steps_to_fmax_0.05" = 2
+"cpu_s_to_fmax_0.05" = 120.454042206
+"wall_s_to_fmax_0.05" = 73.12806158501189
+"steps_to_fmax_0.01" = 6
+"cpu_s_to_fmax_0.01" = 356.985552494
+"wall_s_to_fmax_0.01" = 211.90357289800886
+
+["Vac_Si+Vac_C"]
+atoms = 574
+converged = true
+steps = 15
+wall_s = 606.5427433280274
+cpu_s = 875.8360021039999
+wall_s_per_step = 40.436182888535164
+energy = -4319.010998587342
+fmax_initial = 2.0842265444099817
+fmax_final = 0.009390653763278021
+"steps_to_fmax_0.05" = 10
+"cpu_s_to_fmax_0.05" = 585.4701945119999
+"wall_s_to_fmax_0.05" = 408.44088146899594
+"steps_to_fmax_0.01" = 15
+"cpu_s_to_fmax_0.01" = 875.8351646909999
+"wall_s_to_fmax_0.01" = 606.5419041669811
+
+["Vac_Si+N_C"]
+atoms = 575
+converged = true
+steps = 16
+wall_s = 621.4998143269913
+cpu_s = 924.1784525339999
+wall_s_per_step = 38.84373839543696
+energy = -4330.067847530616
+fmax_initial = 2.960005653706823
+fmax_final = 0.008313581563384199
+"steps_to_fmax_0.05" = 8
+"cpu_s_to_fmax_0.05" = 473.16637300599996
+"wall_s_to_fmax_0.05" = 274.1410380069865
+"steps_to_fmax_0.01" = 16
+"cpu_s_to_fmax_0.01" = 924.1775989090002
+"wall_s_to_fmax_0.01" = 621.4989581599948
+
+["Vac_Si+Int_C"]
+atoms = 576
+converged = false
+steps = 300
+wall_s = 10989.070750492043
+cpu_s = 18196.450869116
+wall_s_per_step = 36.630235834973476
+energy = -4337.0850086157125
+fmax_initial = 4.124395440313692
+fmax_final = 0.141732549974187

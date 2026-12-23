@@ -1,0 +1,12 @@
+\begin{tabular}{lllccccc}
+\toprule
+ & & & & \multicolumn{4}{c}{\textbf{MAE with permuted component}} \\
+\cmidrule(r){5-8}
+\textbf{Defect Type} & \textbf{Energy} & \textbf{Model, descriptor} & \textbf{MAE} & \textbf{Atomic numbers} & \textbf{Distance} & \textbf{Charge} & \textbf{Spin} \\
+\midrule
+Vacancy-Subst. & FE & MLP, Atomic & 0.478 & 4.570 & 2.409 & 7.841 & 0.574 \\
+Vacancy-Subst. & ZPL & Kernel ridge, Atomic & 0.202 & 0.321 & 0.223 & 0.270 & 0.272 \\
+Interstitial & FE & MLP, Wyckoff Coordinate & 1.123 & 11.125 & 8.297 & 7.782 & 1.135 \\
+Interstitial & ZPL & Kernel ridge, Atomic & 0.230 & 0.284 & 0.234 & 0.265 & 0.268 \\
+\bottomrule
+\end{tabular}

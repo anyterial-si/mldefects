@@ -225,6 +225,8 @@ python feature_analysis.py ablation-neural --defect_type vacancy-substitutional 
 python feature_analysis.py permutation                # the four best models, from their weights
 python feature_analysis.py elements --defect_type vacancy-substitutional --jobs 12
 python feature_analysis.py elements-neural --defect_type vacancy-substitutional --target_variable FE --jobs 12
+python feature_analysis.py leave-element-out --defect_type vacancy-substitutional --jobs 10  # after elements
+python feature_analysis.py leave-element-out-neural --defect_type vacancy-substitutional --target_variable FE --jobs 12
 python feature_analysis.py tables                     # -> results/tables/feature_*.tex, mlip_timing.tex
 ```
 
@@ -237,6 +239,9 @@ python feature_analysis.py tables                     # -> results/tables/featur
 * `permutation` permutes one component among the test samples of each fold.
 * `elements`, `elements-neural` replace the atomic numbers by elemental properties (table
   `ELEMENTS` in the script).
+* `leave-element-out`, `leave-element-out-neural` leave all double defects that contain one
+  extrinsic element out of the training data and predict them, for each extrinsic element in turn
+  (kernel ridge on a reduced grid; MLP with the Table 3 hyperparameters).
 
 `mlip_timing.py models` times predictions of the four best models. `mlip_timing.py relax
 --calculator {chgnet,mace}` relaxes four example defects in the 576-atom supercell with a

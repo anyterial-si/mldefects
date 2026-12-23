@@ -1,0 +1,175 @@
+descriptor = "sic_no_wyckoff"
+defect_type = "vacancy-substitutional"
+target_variable = "FE"
+
+[hyperparameters]
+hidden_layer_sizes = [ 24, 24, 24, 24, 24, 24, 24, 24,]
+activation = "tanh"
+solver = "lbfgs"
+alpha = 0.01
+max_iter = 9999999999999
+tol = 0.0001
+max_fun = 9999999999999
+random_state = 42
+
+[period_group]
+mae = 0.4785475463853321
+mae_train = 0.23032929103436084
+
+[properties]
+mae = 0.4415265192930756
+mae_train = 0.1723496049154353
+
+[period_group_properties]
+mae = 0.4685501680713613
+mae_train = 0.17319770195236728
+
+[period_group.folds.8]
+test = 0.5720147980596761
+train = 0.28968903184079814
+n_iter = 16063
+
+[period_group.folds.4]
+test = 0.6649546563412215
+train = 0.24758238872272584
+n_iter = 18450
+
+[period_group.folds.3]
+test = 0.4259605344704991
+train = 0.24355162213053974
+n_iter = 22565
+
+[period_group.folds.6]
+test = 0.3678963913838083
+train = 0.21847557507575568
+n_iter = 22731
+
+[period_group.folds.9]
+test = 0.4439264528266326
+train = 0.19675825298508165
+n_iter = 26877
+
+[period_group.folds.5]
+test = 0.504554983099126
+train = 0.20476276771764795
+n_iter = 27495
+
+[period_group.folds.10]
+test = 0.4602393507264659
+train = 0.20011849805156778
+n_iter = 27745
+
+[period_group.folds.7]
+test = 0.4314403177439076
+train = 0.21384519891584092
+n_iter = 29129
+
+[period_group.folds.1]
+test = 0.4624698661017408
+train = 0.2627473097892292
+n_iter = 29959
+
+[period_group.folds.2]
+test = 0.45201811310024315
+train = 0.22576226511442135
+n_iter = 31670
+
+[properties.folds.2]
+test = 0.41302524864914686
+train = 0.17362565335745256
+n_iter = 16511
+
+[properties.folds.1]
+test = 0.40804788186086455
+train = 0.17289040792363064
+n_iter = 20495
+
+[properties.folds.4]
+test = 0.47892887378768784
+train = 0.16573960639809995
+n_iter = 13260
+
+[properties.folds.3]
+test = 0.39301947170605533
+train = 0.1730361811556949
+n_iter = 16212
+
+[properties.folds.5]
+test = 0.4859175146075717
+train = 0.16814168121261766
+n_iter = 16048
+
+[properties.folds.8]
+test = 0.5183998347196894
+train = 0.17894404812016612
+n_iter = 16400
+
+[properties.folds.7]
+test = 0.4286283807162579
+train = 0.17182530573974553
+n_iter = 16904
+
+[properties.folds.6]
+test = 0.38338136248713167
+train = 0.16367893751164453
+n_iter = 18246
+
+[properties.folds.9]
+test = 0.45521968106305144
+train = 0.17418310963516634
+n_iter = 15896
+
+[properties.folds.10]
+test = 0.45069694333329957
+train = 0.18143111810013465
+n_iter = 18899
+
+[period_group_properties.folds.4]
+test = 0.5265202509292871
+train = 0.18382167878264016
+n_iter = 12155
+
+[period_group_properties.folds.3]
+test = 0.4364756454585414
+train = 0.15837717254187908
+n_iter = 17360
+
+[period_group_properties.folds.1]
+test = 0.4268516949478991
+train = 0.1766643715837479
+n_iter = 18438
+
+[period_group_properties.folds.5]
+test = 0.539863340980764
+train = 0.1977396651078106
+n_iter = 16385
+
+[period_group_properties.folds.7]
+test = 0.4360490966203781
+train = 0.16489018210920564
+n_iter = 18185
+
+[period_group_properties.folds.8]
+test = 0.52839553297293
+train = 0.18134891690707539
+n_iter = 13183
+
+[period_group_properties.folds.2]
+test = 0.443781397498464
+train = 0.16197481093540886
+n_iter = 24260
+
+[period_group_properties.folds.6]
+test = 0.5089170159680209
+train = 0.15738839298842475
+n_iter = 23210
+
+[period_group_properties.folds.9]
+test = 0.42023740873194837
+train = 0.17421554307794285
+n_iter = 20366
+
+[period_group_properties.folds.10]
+test = 0.41841029660538037
+train = 0.1755562854895377
+n_iter = 17134

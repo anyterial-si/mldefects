@@ -1,0 +1,42 @@
+repeats = 10
+seed = 42
+
+[vacancy-substitutional_FE]
+descriptor = "sic_no_wyckoff"
+model = "neural"
+scaling = "standard"
+mae = 0.4778441990545952
+species = 4.570113186501051
+distance = 2.409422282597337
+charge = 7.84133604758709
+spin = 0.5739931412251275
+
+[vacancy-substitutional_ZPL]
+descriptor = "sic_no_wyckoff"
+model = "kernel"
+scaling = "unscaled"
+mae = 0.20221223695342672
+species = 0.32103878602963976
+distance = 0.22255044708368857
+charge = 0.2697386219729837
+spin = 0.2724724938584853
+
+[interstitial_FE]
+descriptor = "sic_wyckoff"
+model = "neural"
+scaling = "standard"
+mae = 1.1225442003727868
+species = 11.125485793785142
+distance = 8.29696241095213
+charge = 7.781627882370475
+spin = 1.1349298197135151
+
+[interstitial_ZPL]
+descriptor = "sic_no_wyckoff"
+model = "kernel"
+scaling = "unscaled"
+mae = 0.23001712522219653
+species = 0.28415284741013197
+distance = 0.2336882938146184
+charge = 0.2654590077813505
+spin = 0.2679738241749465

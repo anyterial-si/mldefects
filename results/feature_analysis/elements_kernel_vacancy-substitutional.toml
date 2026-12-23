@@ -1,0 +1,157 @@
+defect_type = "vacancy-substitutional"
+
+[atomic_number_unscaled]
+n_features = 5
+
+[atomic_number_standard]
+n_features = 5
+
+[atomic_number_normal]
+n_features = 5
+
+[period_group_unscaled]
+n_features = 9
+
+[period_group_standard]
+n_features = 9
+
+[period_group_normal]
+n_features = 9
+
+[properties_unscaled]
+n_features = 13
+
+[properties_standard]
+n_features = 13
+
+[properties_normal]
+n_features = 13
+
+[period_group_properties_unscaled]
+n_features = 17
+
+[period_group_properties_standard]
+n_features = 17
+
+[period_group_properties_normal]
+n_features = 17
+
+[atomic_number_unscaled.FE]
+mae = 1.2628792611623902
+gamma = 0.01694915254237288
+alpha = 1e-7
+
+[atomic_number_unscaled.ZPL]
+mae = 0.20221223695341134
+gamma = 10.0
+alpha = 0.1
+
+[atomic_number_standard.FE]
+mae = 2.0028604898979503
+gamma = 0.2
+alpha = 0.01
+
+[atomic_number_standard.ZPL]
+mae = 0.20964929410925265
+gamma = 1000.0
+alpha = 0.01
+
+[atomic_number_normal.FE]
+mae = 2.019793081929623
+gamma = 0.2
+alpha = 1e-8
+
+[atomic_number_normal.ZPL]
+mae = 0.25766473106988436
+gamma = 1.0
+alpha = 0.001
+
+[period_group_unscaled.FE]
+mae = 1.2002398486052734
+gamma = 0.01
+alpha = 1e-8
+
+[period_group_unscaled.ZPL]
+mae = 0.20149126003216805
+gamma = 1.0
+alpha = 0.01
+
+[period_group_standard.FE]
+mae = 1.06036460516679
+gamma = 0.2
+alpha = 0.001
+
+[period_group_standard.ZPL]
+mae = 0.2095431297617342
+gamma = 100.0
+alpha = 0.01
+
+[period_group_normal.FE]
+mae = 1.0683710097378396
+gamma = 1.0
+alpha = 1e-5
+
+[period_group_normal.ZPL]
+mae = 0.21868962831109973
+gamma = 10.0
+alpha = 0.1
+
+[properties_unscaled.FE]
+mae = 1.2104497385411392
+gamma = 0.001
+alpha = 1e-8
+
+[properties_unscaled.ZPL]
+mae = 0.20221225596766015
+gamma = 10.0
+alpha = 0.1
+
+[properties_standard.FE]
+mae = 0.9707877836571926
+gamma = 0.1
+alpha = 0.001
+
+[properties_standard.ZPL]
+mae = 0.19297206512703335
+gamma = 1.0
+alpha = 0.1
+
+[properties_normal.FE]
+mae = 0.9934329096378421
+gamma = 1.0
+alpha = 0.0001
+
+[properties_normal.ZPL]
+mae = 0.20241819287315327
+gamma = 10.0
+alpha = 0.1
+
+[period_group_properties_unscaled.FE]
+mae = 1.2175182845291712
+gamma = 0.001
+alpha = 1e-8
+
+[period_group_properties_unscaled.ZPL]
+mae = 0.20221227446741086
+gamma = 10.0
+alpha = 0.1
+
+[period_group_properties_standard.FE]
+mae = 0.9683932033769244
+gamma = 0.1
+alpha = 0.01
+
+[period_group_properties_standard.ZPL]
+mae = 0.19785700098121273
+gamma = 1.0
+alpha = 0.1
+
+[period_group_properties_normal.FE]
+mae = 1.0004207834888306
+gamma = 1.0
+alpha = 0.001
+
+[period_group_properties_normal.ZPL]
+mae = 0.20929248402111514
+gamma = 10.0
+alpha = 0.1

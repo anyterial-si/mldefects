@@ -309,20 +309,24 @@ def ablation_kernel(defect_type, grid, jobs):
 # ---------------------------------------------------------------------------------------------------
 # MLP with a modified set of input parameters (Table 3 hyperparameters)
 
-def _neural_fold(X, Xs, y, ys, fold, params):
-    """Test and train MAE of one fold; standardized inputs and target as in cv_models.train."""
+def _neural_fit(X_train, y_train, X_test, y_test, params):
+    """Test and train MAE of an MLP; standardized inputs and target as in cv_models.train."""
     from sklearn.neural_network import MLPRegressor
     from sklearn.preprocessing import StandardScaler
     from threadpoolctl import threadpool_limits
-    train_index, test_index = split(X, fold)
-    X_train, y_train = np.vstack([X[train_index], Xs]), np.concatenate([y[train_index], ys])
     scaler_X, scaler_y = StandardScaler().fit(X_train), StandardScaler().fit(y_train.reshape(-1, 1))
     with threadpool_limits(1):
         estimator = MLPRegressor(**params).fit(scaler_X.transform(X_train), scaler_y.transform(y_train.reshape(-1, 1)).ravel())
 
     def predicted(A):
         return scaler_y.inverse_transform(estimator.predict(scaler_X.transform(A)).reshape(-1, 1)).ravel()
-    return mae(y[test_index], predicted(X[test_index])), mae(y_train, predicted(X_train)), int(estimator.n_iter_)
+    return mae(y_test, predicted(X_test)), mae(y_train, predicted(X_train)), int(estimator.n_iter_)
+
+
+def _neural_fold(X, Xs, y, ys, fold, params):
+    """Test and train MAE of one fold."""
+    train_index, test_index = split(X, fold)
+    return _neural_fit(np.vstack([X[train_index], Xs]), np.concatenate([y[train_index], ys]), X[test_index], y[test_index], params)
 
 
 def _neural_variants(name, defect_type, target_variable, variants, jobs):
@@ -370,6 +374,44 @@ def elements_neural(defect_type, target_variable, jobs):
     _neural_variants(f"elements_neural_{defect_type}_{target_variable}", defect_type, target_variable, variants, jobs)
 
 
+def leave_element_out_neural(defect_type, target_variable, jobs):
+    """As leave_element_out, for the MLP with the Table 3 hyperparameters of the Atomic Descriptor: for each
+    extrinsic element, the double defects that contain it are left out of the training data and predicted.
+    Finished fits are kept in the TOML file, so the run can be continued."""
+    from joblib import Parallel, delayed
+    descriptor = "sic_no_wyckoff"
+    data, data_single = load_datasets(descriptor, defect_type)
+    y, ys = data[target_variable].to_numpy(), data_single[target_variable].to_numpy()
+    a, b = data["vac_sub_defect"].to_numpy(), data["vac_sub_defect_2"].to_numpy()
+    elements = sorted(int(z) for z in set(np.abs(np.concatenate([a, b]))) if z not in (6, 14))
+    params = hyperparameters(descriptor, defect_type, target_variable, "neural", "standard")
+    representations = ["atomic_number", "properties"]
+    features = {r: (element_features(data, r), element_features(data_single, r)) for r in representations}
+    name = f"leave_element_out_neural_{defect_type}_{target_variable}"
+    path = OUT_DIR / f"{name}.toml"
+    content = toml.load(path) if path.exists() else {}
+    content.update({"defect_type": defect_type, "target_variable": target_variable, "hyperparameters": params})
+
+    def fit(representation, z):
+        X, Xs = features[representation]
+        test = (np.abs(a) == z) | (np.abs(b) == z)
+        return (representation, z, int(test.sum())) + _neural_fit(np.vstack([X[~test], Xs]), np.concatenate([y[~test], ys]),
+                                                                   X[test], y[test], params)
+    todo = [(r, z) for z in elements for r in representations if ELEMENTS[z][0] not in content.get(r, {}).get("elements", {})]
+    results = Parallel(n_jobs=jobs, return_as="generator_unordered")(delayed(fit)(r, z) for r, z in todo)
+    for representation, z, n, test, train, n_iter in results:
+        entry = content.setdefault(representation, {"elements": {}})
+        entry["elements"][ELEMENTS[z][0]] = {"n": n, "test": test, "train": train, "n_iter": n_iter}
+        if len(entry["elements"]) == len(elements):
+            total = sum(e["n"] for e in entry["elements"].values())
+            entry["n_predictions"] = total
+            entry["mae"] = float(sum(e["n"] * e["test"] for e in entry["elements"].values()) / total)
+        print(f"{representation} {ELEMENTS[z][0]}: test MAE {test:.3f} ({n} double defects), train MAE {train:.3f}", flush=True)
+        _write(name, content)
+    for representation in representations:
+        print(f"{defect_type} {target_variable} {representation}: {content[representation].get('mae', float('nan')):.3f}")
+
+
 def elements_kernel(defect_type, jobs):
     """Kernel ridge with the full (gamma, alpha) grid for each element representation and scaling."""
     data, data_single = load_datasets("sic_no_wyckoff", defect_type)
@@ -384,6 +426,77 @@ def elements_kernel(defect_type, jobs):
             print(f"{defect_type} {representation} {scaling}: " + ", ".join(
                 f"{t} {content[f'{representation}_{scaling}'][t]['mae']:.3f}" for t in TARGET_VARIABLES), flush=True)
             _write(name, content)
+
+
+# Leave-one-element-out test: reduced (gamma, alpha) grid and the (representation, scaling) cases
+LEAVE_OUT_GAMMAS = [1 / 59, 0.01, 0.1, 0.2, 1.0, 10.0]
+LEAVE_OUT_ALPHAS = [1e-7, 1e-5, 1e-3, 1e-1, 1.0]
+LEAVE_OUT_CASES = [("atomic_number", "unscaled"), ("period_group", "standard"), ("properties", "standard")]
+
+
+def _leave_out_task(X, Xs, Y, Ys, test, scaling):
+    """Sums of absolute errors [gamma, alpha, target] for the double defects `test`, which are left out of
+    the training data, and for the prediction of the training mean; the number of left-out defects."""
+    import warnings
+    warnings.filterwarnings("ignore", category=scipy.linalg.LinAlgWarning)
+    X_train, Y_train, X_test, Y_test = np.vstack([X[~test], Xs]), np.vstack([Y[~test], Ys]), X[test], Y[test]
+    x_shift, x_scale = _scalers(scaling, X_train)
+    y_shift, y_scale = _scalers(scaling, Y_train)
+    X_train, X_test, Y_scaled = (X_train - x_shift) / x_scale, (X_test - x_shift) / x_scale, (Y_train - y_shift) / y_scale
+    D2, D2_test = euclidean_distances(X_train, squared=True), euclidean_distances(X_test, X_train, squared=True)
+    errors = np.full((len(LEAVE_OUT_GAMMAS), len(LEAVE_OUT_ALPHAS), Y.shape[1]), np.nan)
+    for i, gamma in enumerate(LEAVE_OUT_GAMMAS):
+        K, K_test = np.exp(-gamma * D2), np.exp(-gamma * D2_test)
+        for j, alpha in enumerate(LEAVE_OUT_ALPHAS):
+            A = K.copy()
+            A.flat[::len(A) + 1] += alpha
+            coef = _solve(A, Y_scaled)
+            if coef is not None:
+                errors[i, j] = np.abs(K_test @ coef * y_scale + y_shift - Y_test).sum(axis=0)
+    return errors, np.abs(Y_train.mean(axis=0) - Y_test).sum(axis=0), int(test.sum())
+
+
+def leave_element_out(defect_type, jobs):
+    """Kernel ridge when all double defects that contain one extrinsic element are left out of the training
+    data and predicted, for each extrinsic element in turn; the single defects (also those of the element)
+    stay in the training data, as in the protocol of the paper. The MAE over all these predictions is given at
+    the hyperparameters selected in the 10-fold cross-validation (elements_kernel_<defect type>.toml, which
+    must exist) and at the best point of a reduced grid, which is a lower bound since it is selected on the
+    predictions themselves."""
+    from joblib import Parallel, delayed
+    data, data_single = load_datasets("sic_no_wyckoff", defect_type)
+    Y, Ys = _targets(data, data_single)
+    a, b = data["vac_sub_defect"].to_numpy(), data["vac_sub_defect_2"].to_numpy()
+    elements = sorted(int(z) for z in set(np.abs(np.concatenate([a, b]))) if z not in (6, 14))
+    selected = toml.load(OUT_DIR / f"elements_kernel_{defect_type}.toml")
+    name = f"leave_element_out_{defect_type}"
+    content = {"defect_type": defect_type, "elements": [ELEMENTS[z][0] for z in elements],
+               "gammas": LEAVE_OUT_GAMMAS, "alphas": LEAVE_OUT_ALPHAS}
+    for representation, scaling in LEAVE_OUT_CASES:
+        X, Xs = element_features(data, representation), element_features(data_single, representation)
+        results = Parallel(n_jobs=jobs)(delayed(_leave_out_task)(X, Xs, Y, Ys, (np.abs(a) == z) | (np.abs(b) == z), scaling)
+                                        for z in elements)
+        n = sum(r[2] for r in results)
+        mae_grid = sum(r[0] for r in results) / n
+        entry = {"n_predictions": n}
+        for t, target in enumerate(TARGET_VARIABLES):
+            grid = mae_grid[:, :, t]
+            i, j = np.unravel_index(np.nanargmin(grid), grid.shape)
+            cv = selected[f"{representation}_{scaling}"][target]
+            ci = [k for k, g in enumerate(LEAVE_OUT_GAMMAS) if np.isclose(g, cv["gamma"])]
+            cj = [k for k, al in enumerate(LEAVE_OUT_ALPHAS) if np.isclose(al, cv["alpha"])]
+            entry[target] = {"mae_mean_predictor": float(sum(r[1] for r in results)[t] / n),
+                             "mae_best": float(grid[i, j]), "gamma_best": LEAVE_OUT_GAMMAS[i], "alpha_best": LEAVE_OUT_ALPHAS[j],
+                             "gamma_cv": cv["gamma"], "alpha_cv": cv["alpha"],
+                             "mae_cv": float(grid[ci[0], cj[0]]) if ci and cj else float("nan"),
+                             "mae_grid": [[float(v) for v in row] for row in grid],
+                             "mae_cv_per_element": {ELEMENTS[z][0]: float(r[0][ci[0], cj[0], t] / r[2]) for z, r in zip(elements, results)}
+                             if ci and cj else {}}
+            print(f"{defect_type} {representation} {scaling} {target}: MAE {entry[target]['mae_cv']:.3f} at the cross-validation "
+                  f"hyperparameters, {entry[target]['mae_best']:.3f} at the best grid point, "
+                  f"{entry[target]['mae_mean_predictor']:.3f} for the training mean ({n} predictions)", flush=True)
+        content[f"{representation}_{scaling}"] = entry
+        _write(name, content)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -548,20 +661,32 @@ def tables():
             lines.append(r"\midrule")
     _save("feature_elements.tex", lines + [r"\bottomrule", r"\end{tabular}"])
 
-    # Supplementary: cost of MLIP relaxations
+    # Supplementary: cost of MLIP relaxations. CPU: timings_cpu.json of a dedicated node (timings/run.sh cpu)
+    # if there is one, otherwise the runs of mlip_timing.py relax on this machine; GPU: timings_gpu.json.
     timing = RESULTS_DIR / "mlip_timing"
-    relax = {name: (toml.load(timing / f"relax_{name}.toml") if (timing / f"relax_{name}.toml").exists() else {}) for name in ("chgnet", "mace")}
+
+    def node(kind):
+        path = timing / f"timings_{kind}.json"
+        return json.loads(path.read_text(encoding="utf-8"))["relax"] if path.exists() else {}
+    cpu, gpu = node("cpu"), node("gpu")
+    relax = {}
+    for name in ("chgnet", "mace"):
+        local = timing / f"relax_{name}.toml"
+        relax[name] = (cpu.get(name) or (toml.load(local) if local.exists() else {}), gpu.get(f"{name}_cuda", {}))
     defects = [("Vac_C", r"V$_\mathrm{C}$"), ("Vac_Si+Vac_C", r"V$_\mathrm{Si}$V$_\mathrm{C}$"),
                ("Vac_Si+N_C", r"V$_\mathrm{Si}$N$_\mathrm{C}$"), ("Vac_Si+Int_C", r"V$_\mathrm{Si}$C$_\mathrm{i}$")]
-    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
-             r" & \multicolumn{2}{c}{\textbf{CHGNet}} & \multicolumn{2}{c}{\textbf{MACE-MP-0}} \\", r"\cmidrule(r){2-3} \cmidrule(r){4-5}",
-             r"\textbf{Defect} & \textbf{Steps} & \textbf{CPU time (s)} & \textbf{Steps} & \textbf{CPU time (s)} \\", r"\midrule"]
+    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+             r" & \multicolumn{4}{c}{\textbf{CHGNet}} & \multicolumn{4}{c}{\textbf{MACE-MP-0}} \\", r"\cmidrule(r){2-5} \cmidrule(r){6-9}",
+             " &" + r" \multicolumn{2}{c}{\textbf{CPU}} & \multicolumn{2}{c}{\textbf{GPU}}".join(["", " &", r" \\"]),
+             r"\cmidrule(r){2-3} \cmidrule(r){4-5} \cmidrule(r){6-7} \cmidrule(r){8-9}",
+             r"\textbf{Defect}" + r" & \textbf{Steps} & \textbf{Time (s)}" * 4 + r" \\", r"\midrule"]
     for key, label in defects:
         cells = []
         for name in ("chgnet", "mace"):
-            entry = relax[name].get(key, {})
-            cells += [str(entry["steps"]) + ("" if entry.get("converged", True) else r"$^*$") if entry else MISSING,
-                      _number(entry.get("cpu_s"), 0)]
+            for results, time_key, digits in zip(relax[name], ("cpu_s", "wall_s"), (0, 1)):
+                entry = results.get(key, {})
+                cells += [str(entry["steps"]) + ("" if entry.get("converged", True) else r"$^*$") if entry else MISSING,
+                          _number(entry.get(time_key), digits)]
         lines.append(f"{label} & " + " & ".join(cells) + r" \\")
     _save("mlip_timing.tex", lines + [r"\bottomrule", r"\end{tabular}"])
 
@@ -574,14 +699,15 @@ if __name__ == "__main__":
     p.add_argument("--grid", choices=["full", "local"], default="full",
                    help="full: the (gamma, alpha) grid of the paper; local: LOCAL_GRID, one fit at a time")
     p.add_argument("--jobs", type=int, default=1, help="processes (full grid) or threads (local grid)")
-    for command in ("ablation-neural", "elements-neural"):
+    for command in ("ablation-neural", "elements-neural", "leave-element-out-neural"):
         p = sub.add_parser(command)
         p.add_argument("--defect_type", choices=DEFECT_TYPES, required=True)
         p.add_argument("--target_variable", choices=TARGET_VARIABLES, required=True)
         p.add_argument("--jobs", type=int, default=1)
-    p = sub.add_parser("elements")
-    p.add_argument("--defect_type", choices=DEFECT_TYPES, required=True)
-    p.add_argument("--jobs", type=int, default=1)
+    for command in ("elements", "leave-element-out"):
+        p = sub.add_parser(command)
+        p.add_argument("--defect_type", choices=DEFECT_TYPES, required=True)
+        p.add_argument("--jobs", type=int, default=1)
     p = sub.add_parser("permutation")
     p.add_argument("--repeats", type=int, default=10)
     p.add_argument("--seed", type=int, default=42)
@@ -593,8 +719,12 @@ if __name__ == "__main__":
         ablation_neural(args.defect_type, args.target_variable, args.jobs)
     elif args.command == "elements-neural":
         elements_neural(args.defect_type, args.target_variable, args.jobs)
+    elif args.command == "leave-element-out-neural":
+        leave_element_out_neural(args.defect_type, args.target_variable, args.jobs)
     elif args.command == "elements":
         elements_kernel(args.defect_type, args.jobs)
+    elif args.command == "leave-element-out":
+        leave_element_out(args.defect_type, args.jobs)
     elif args.command == "permutation":
         permutation(args.repeats, args.seed)
     else:
