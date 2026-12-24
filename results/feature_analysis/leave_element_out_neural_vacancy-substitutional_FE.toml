@@ -1,0 +1,380 @@
+defect_type = "vacancy-substitutional"
+target_variable = "FE"
+
+[hyperparameters]
+hidden_layer_sizes = [ 24, 24, 24, 24, 24, 24, 24, 24,]
+activation = "tanh"
+solver = "lbfgs"
+alpha = 0.01
+max_iter = 9999999999999
+tol = 0.0001
+max_fun = 9999999999999
+random_state = 42
+
+[properties]
+n_predictions = 4974
+mae = 3.4478178728993565
+
+[atomic_number]
+n_predictions = 4974
+mae = 1.8485182304966674
+
+[properties.elements.N]
+n = 173
+test = 3.1728506128488307
+train = 0.19951183714292983
+n_iter = 13811
+
+[properties.elements.Li]
+n = 201
+test = 3.4126819226166076
+train = 0.18708795253857596
+n_iter = 16990
+
+[properties.elements.O]
+n = 152
+test = 4.7753636838466305
+train = 0.17668334611330663
+n_iter = 15851
+
+[properties.elements.H]
+n = 179
+test = 20.16571332195043
+train = 0.17505216639419882
+n_iter = 19305
+
+[properties.elements.Be]
+n = 176
+test = 7.941001539997742
+train = 0.18138934752075375
+n_iter = 21304
+
+[properties.elements.B]
+n = 163
+test = 4.924037285354646
+train = 0.15580375142364364
+n_iter = 22514
+
+[properties.elements.F]
+n = 209
+test = 14.138776018148368
+train = 0.21002907543951588
+n_iter = 13292
+
+[properties.elements.Na]
+n = 182
+test = 2.898940152272547
+train = 0.1824494517735967
+n_iter = 16886
+
+[properties.elements.Mg]
+n = 198
+test = 3.263903144890837
+train = 0.18013901519945658
+n_iter = 16583
+
+[properties.elements.Al]
+n = 157
+test = 1.7991543102767413
+train = 0.17526892293938529
+n_iter = 20120
+
+[properties.elements.P]
+n = 118
+test = 0.7746277913208776
+train = 0.1819393417953649
+n_iter = 17323
+
+[properties.elements.S]
+n = 136
+test = 1.2101320457890887
+train = 0.18805035700764222
+n_iter = 19619
+
+[properties.elements.Cl]
+n = 190
+test = 1.9238258262959305
+train = 0.18326991210193866
+n_iter = 16724
+
+[properties.elements.Ga]
+n = 176
+test = 2.6539145128195973
+train = 0.19930689933507714
+n_iter = 16687
+
+[properties.elements.As]
+n = 123
+test = 0.464722361246769
+train = 0.1884111586029622
+n_iter = 15637
+
+[properties.elements.Ge]
+n = 139
+test = 0.7797631513937511
+train = 0.18984350340926684
+n_iter = 16868
+
+[properties.elements.Se]
+n = 132
+test = 0.9305755726988516
+train = 0.20107719882807593
+n_iter = 15340
+
+[properties.elements.Br]
+n = 172
+test = 0.9782150048776573
+train = 0.19028332540096562
+n_iter = 21016
+
+[properties.elements.In]
+n = 166
+test = 1.4884710099670027
+train = 0.18934254750531093
+n_iter = 12152
+
+[properties.elements.Sr]
+n = 196
+test = 0.9689785258374908
+train = 0.20133370990958185
+n_iter = 13674
+
+[properties.elements.Sn]
+n = 121
+test = 0.9833228145245515
+train = 0.17645354185545867
+n_iter = 16999
+
+[properties.elements.Te]
+n = 123
+test = 1.5584651458029393
+train = 0.18958450005541566
+n_iter = 16068
+
+[properties.elements.I]
+n = 163
+test = 0.7088544559873977
+train = 0.19201643162383175
+n_iter = 17318
+
+[properties.elements.Sb]
+n = 133
+test = 0.8456839421720743
+train = 0.15439920683578431
+n_iter = 21472
+
+[properties.elements.Cs]
+n = 232
+test = 3.759918267513447
+train = 0.17816263356492337
+n_iter = 10703
+
+[properties.elements.Xe]
+n = 189
+test = 2.6783080066265312
+train = 0.19645209215101567
+n_iter = 13765
+
+[properties.elements.Ba]
+n = 205
+test = 1.48424821018154
+train = 0.17221290692305788
+n_iter = 19875
+
+[properties.elements.Pb]
+n = 126
+test = 1.1049574810858287
+train = 0.1801993399706257
+n_iter = 16649
+
+[properties.elements.Tl]
+n = 191
+test = 1.2700549204340352
+train = 0.2107295544799124
+n_iter = 19207
+
+[properties.elements.Bi]
+n = 153
+test = 2.496716835704573
+train = 0.18300667424457479
+n_iter = 19928
+
+[atomic_number.elements.N]
+n = 173
+test = 1.8257331628026487
+train = 0.27146928559044503
+n_iter = 24688
+
+[atomic_number.elements.B]
+n = 163
+test = 1.6555799719467899
+train = 0.24133191707197701
+n_iter = 25036
+
+[atomic_number.elements.Li]
+n = 201
+test = 1.3998308995812758
+train = 0.2824335873717477
+n_iter = 27254
+
+[atomic_number.elements.H]
+n = 179
+test = 4.518634815866354
+train = 0.25178246175369545
+n_iter = 31115
+
+[atomic_number.elements.Be]
+n = 176
+test = 1.4269517048047207
+train = 0.29647941533562744
+n_iter = 35290
+
+[atomic_number.elements.F]
+n = 209
+test = 3.2175837649964385
+train = 0.2807980351803661
+n_iter = 26771
+
+[atomic_number.elements.O]
+n = 152
+test = 1.9111688259139097
+train = 0.2545790440194908
+n_iter = 43787
+
+[atomic_number.elements.Na]
+n = 182
+test = 2.0916521640688384
+train = 0.2502471409153529
+n_iter = 31654
+
+[atomic_number.elements.P]
+n = 118
+test = 1.0182898012672876
+train = 0.33041762598193714
+n_iter = 23216
+
+[atomic_number.elements.Al]
+n = 157
+test = 1.0580590706974329
+train = 0.29306140513095913
+n_iter = 26585
+
+[atomic_number.elements.Mg]
+n = 198
+test = 1.8911617422344513
+train = 0.26860208384847495
+n_iter = 32963
+
+[atomic_number.elements.Cl]
+n = 190
+test = 2.4641036465132986
+train = 0.23687018807826757
+n_iter = 29269
+
+[atomic_number.elements.Ga]
+n = 176
+test = 1.4944856882071322
+train = 0.2833879327961565
+n_iter = 33877
+
+[atomic_number.elements.S]
+n = 136
+test = 1.0730596971651214
+train = 0.2825138611403087
+n_iter = 40108
+
+[atomic_number.elements.Ge]
+n = 139
+test = 0.4922093239585072
+train = 0.3004464261618586
+n_iter = 29331
+
+[atomic_number.elements.As]
+n = 123
+test = 0.48106521522292134
+train = 0.28002866270790466
+n_iter = 25269
+
+[atomic_number.elements.Sr]
+n = 196
+test = 5.984285426429783
+train = 0.2781462561629759
+n_iter = 28778
+
+[atomic_number.elements.Br]
+n = 172
+test = 1.0674438856177948
+train = 0.2732331336390509
+n_iter = 38887
+
+[atomic_number.elements.Se]
+n = 132
+test = 0.6317684169933612
+train = 0.23885307611091522
+n_iter = 40518
+
+[atomic_number.elements.Sb]
+n = 133
+test = 0.7645383522339714
+train = 0.25826579927345533
+n_iter = 28160
+
+[atomic_number.elements.I]
+n = 163
+test = 2.1099650266824486
+train = 0.3281772386702576
+n_iter = 25529
+
+[atomic_number.elements.Sn]
+n = 121
+test = 0.45137263715545783
+train = 0.27624407330803064
+n_iter = 37355
+
+[atomic_number.elements.Cs]
+n = 232
+test = 1.3347907225283662
+train = 0.2909824343673136
+n_iter = 23553
+
+[atomic_number.elements.In]
+n = 166
+test = 1.3945126059493287
+train = 0.28098042065201934
+n_iter = 49284
+
+[atomic_number.elements.Xe]
+n = 189
+test = 1.9954044197973961
+train = 0.23447520652503076
+n_iter = 32787
+
+[atomic_number.elements.Tl]
+n = 191
+test = 0.8786880332479778
+train = 0.28961153326026784
+n_iter = 23434
+
+[atomic_number.elements.Te]
+n = 123
+test = 1.8024557101014667
+train = 0.254068830120225
+n_iter = 44846
+
+[atomic_number.elements.Ba]
+n = 205
+test = 4.013035793643149
+train = 0.2743536612916898
+n_iter = 36726
+
+[atomic_number.elements.Pb]
+n = 126
+test = 0.4741214534548537
+train = 0.2913144139415078
+n_iter = 32496
+
+[atomic_number.elements.Bi]
+n = 153
+test = 0.8365365980377711
+train = 0.2641508368884368
+n_iter = 33652
