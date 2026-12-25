@@ -1,0 +1,267 @@
+{
+  "kind": "cpu",
+  "date": "2026-12-25T02:36:18+01:00",
+  "complete": true,
+  "hardware": {
+    "machine": "x86_64",
+    "cpu": [
+      "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz"
+    ],
+    "lscpu_model": "Model name:                              Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+    "logical_cpus": 32,
+    "cpus_available": 32,
+    "memory_GiB": 376.6,
+    "load_average_end": "1.00 1.00 1.00",
+    "slurm": {
+      "SLURM_CPUS_ON_NODE": "32",
+      "SLURM_JOB_CPUS_PER_NODE": "32",
+      "SLURM_JOB_PARTITION": "sigma",
+      "SLURM_CPUS_PER_TASK": "32",
+      "SLURM_NTASKS": "1"
+    }
+  },
+  "code": {
+    "commit": "4c9708e21829cbd4209b14a3c2f7ec32325ddb31",
+    "modified": ""
+  },
+  "models": {
+    "machine": "x86_64",
+    "threads": 1,
+    "load_average_start": "0.35 0.08 0.16",
+    "software": {
+      "python": "3.12.16",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.6.1",
+      "pandas": "2.2.3"
+    },
+    "vacancy-substitutional_FE": {
+      "descriptor": "sic_no_wyckoff",
+      "model": "neural",
+      "cpu_s_per_prediction": 8.03603499999972e-07
+    },
+    "vacancy-substitutional_ZPL": {
+      "descriptor": "sic_no_wyckoff",
+      "model": "kernel",
+      "cpu_s_per_prediction": 6.834276349999979e-05
+    },
+    "interstitial_FE": {
+      "descriptor": "sic_wyckoff",
+      "model": "neural",
+      "cpu_s_per_prediction": 1.862701499999897e-06
+    },
+    "interstitial_ZPL": {
+      "descriptor": "sic_no_wyckoff",
+      "model": "kernel",
+      "cpu_s_per_prediction": 0.00036728062599999944
+    }
+  },
+  "relax": {
+    "chgnet": {
+      "calculator": "chgnet",
+      "device": "cpu",
+      "threads": 1,
+      "fmax": 0.01,
+      "max_steps": 3000,
+      "machine": "x86_64",
+      "torch": "2.5.1+cpu",
+      "load_average_start": "0.67 0.20 0.20",
+      "software": {
+        "python": "3.12.16",
+        "torch": "2.5.1+cpu",
+        "ase": "3.30.0",
+        "mace-torch": "0.3.17",
+        "chgnet": "0.4.2",
+        "e3nn": "0.4.4",
+        "pymatgen": "2026.10.24",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1"
+      },
+      "host": {
+        "atoms": 576,
+        "converged": true,
+        "steps": 2,
+        "wall_s": 7.040486202022294,
+        "cpu_s": 7.0186724179999995,
+        "wall_s_per_step": 3.520243101011147,
+        "energy": -4332.3017578125,
+        "fmax_initial": 0.054569780826568604,
+        "fmax_final": 0.005934836342930794,
+        "steps_to_fmax_0.05": 1,
+        "cpu_s_to_fmax_0.05": 3.5816519070000012,
+        "wall_s_to_fmax_0.05": 3.5927559320116416,
+        "steps_to_fmax_0.01": 2,
+        "cpu_s_to_fmax_0.01": 7.018234726000001,
+        "wall_s_to_fmax_0.01": 7.040047370013781
+      },
+      "Vac_C": {
+        "atoms": 575,
+        "converged": true,
+        "steps": 15,
+        "wall_s": 46.46703144401545,
+        "cpu_s": 46.324804484000005,
+        "wall_s_per_step": 3.0978020962676966,
+        "energy": -4321.142578125,
+        "fmax_initial": 0.6347827911376953,
+        "fmax_final": 0.009377429261803627,
+        "steps_to_fmax_0.05": 8,
+        "cpu_s_to_fmax_0.05": 24.863047431,
+        "wall_s_to_fmax_0.05": 24.939126279990887,
+        "steps_to_fmax_0.01": 15,
+        "cpu_s_to_fmax_0.01": 46.324364143000004,
+        "wall_s_to_fmax_0.01": 46.466584915993735
+      },
+      "Vac_Si+Vac_C": {
+        "atoms": 574,
+        "converged": true,
+        "steps": 23,
+        "wall_s": 72.6170754719933,
+        "cpu_s": 72.392761707,
+        "wall_s_per_step": 3.1572641509562307,
+        "energy": -4312.021484375,
+        "fmax_initial": 1.4017812013626099,
+        "fmax_final": 0.009566808119416237,
+        "steps_to_fmax_0.05": 11,
+        "cpu_s_to_fmax_0.05": 34.459929926,
+        "wall_s_to_fmax_0.05": 34.56611854798393,
+        "steps_to_fmax_0.01": 23,
+        "cpu_s_to_fmax_0.01": 72.39232218700002,
+        "wall_s_to_fmax_0.01": 72.61662881198572
+      },
+      "Vac_Si+N_C": {
+        "atoms": 575,
+        "converged": true,
+        "steps": 26,
+        "wall_s": 83.93722765200073,
+        "cpu_s": 83.67897336300001,
+        "wall_s_per_step": 3.2283549096923356,
+        "energy": -4323.18115234375,
+        "fmax_initial": 2.000861406326294,
+        "fmax_final": 0.009394541382789612,
+        "steps_to_fmax_0.05": 12,
+        "cpu_s_to_fmax_0.05": 38.476898097,
+        "wall_s_to_fmax_0.05": 38.5958116419788,
+        "steps_to_fmax_0.01": 26,
+        "cpu_s_to_fmax_0.01": 83.67853837500002,
+        "wall_s_to_fmax_0.01": 83.93678586298483
+      },
+      "Vac_Si+Int_C": {
+        "atoms": 576,
+        "converged": true,
+        "steps": 160,
+        "wall_s": 509.60713245300576,
+        "cpu_s": 508.017010441,
+        "wall_s_per_step": 3.185044577831286,
+        "energy": -4333.119140625,
+        "fmax_initial": 3.521677017211914,
+        "fmax_final": 0.009450974874198437,
+        "steps_to_fmax_0.05": 149,
+        "cpu_s_to_fmax_0.05": 472.60705533099997,
+        "wall_s_to_fmax_0.05": 474.0867174740124,
+        "steps_to_fmax_0.01": 160,
+        "cpu_s_to_fmax_0.01": 508.016581287,
+        "wall_s_to_fmax_0.01": 509.60670127900084
+      }
+    },
+    "mace": {
+      "calculator": "mace",
+      "device": "cpu",
+      "threads": 1,
+      "fmax": 0.01,
+      "max_steps": 3000,
+      "machine": "x86_64",
+      "torch": "2.5.1+cpu",
+      "load_average_start": "1.04 0.99 0.69",
+      "software": {
+        "python": "3.12.16",
+        "torch": "2.5.1+cpu",
+        "ase": "3.30.0",
+        "mace-torch": "0.3.17",
+        "chgnet": "0.4.2",
+        "e3nn": "0.4.4",
+        "pymatgen": "2026.10.24",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1"
+      },
+      "host": {
+        "atoms": 576,
+        "converged": true,
+        "steps": 2,
+        "wall_s": 45.15510316900327,
+        "cpu_s": 45.020356160999995,
+        "wall_s_per_step": 22.577551584501634,
+        "energy": -4339.920732688532,
+        "fmax_initial": 0.08918110608433392,
+        "fmax_final": 0.004288752766037284,
+        "steps_to_fmax_0.05": 2,
+        "cpu_s_to_fmax_0.05": 45.019905127,
+        "wall_s_to_fmax_0.05": 45.15464587500901,
+        "steps_to_fmax_0.01": 2,
+        "cpu_s_to_fmax_0.01": 45.019905127,
+        "wall_s_to_fmax_0.01": 45.15464587500901
+      },
+      "Vac_C": {
+        "atoms": 575,
+        "converged": true,
+        "steps": 6,
+        "wall_s": 133.2126412409998,
+        "cpu_s": 132.813624559,
+        "wall_s_per_step": 22.202106873499968,
+        "energy": -4328.519899187565,
+        "fmax_initial": 0.16025883175133063,
+        "fmax_final": 0.007223030845083946,
+        "steps_to_fmax_0.05": 2,
+        "cpu_s_to_fmax_0.05": 44.248390189000006,
+        "wall_s_to_fmax_0.05": 44.38181460701162,
+        "steps_to_fmax_0.01": 6,
+        "cpu_s_to_fmax_0.01": 132.81318089500002,
+        "wall_s_to_fmax_0.01": 133.21219562698388
+      },
+      "Vac_Si+Vac_C": {
+        "atoms": 574,
+        "converged": true,
+        "steps": 15,
+        "wall_s": 332.0282394440146,
+        "cpu_s": 331.034477664,
+        "wall_s_per_step": 22.135215962934307,
+        "energy": -4319.010998587341,
+        "fmax_initial": 2.084226544409983,
+        "fmax_final": 0.00939065376327758,
+        "steps_to_fmax_0.05": 10,
+        "cpu_s_to_fmax_0.05": 220.66850270100002,
+        "wall_s_to_fmax_0.05": 221.33337302302243,
+        "steps_to_fmax_0.01": 15,
+        "cpu_s_to_fmax_0.01": 331.03384016600006,
+        "wall_s_to_fmax_0.01": 332.0275943040033
+      },
+      "Vac_Si+N_C": {
+        "atoms": 575,
+        "converged": true,
+        "steps": 16,
+        "wall_s": 355.05025297999964,
+        "cpu_s": 353.98957579800003,
+        "wall_s_per_step": 22.190640811249978,
+        "energy": -4330.067847530616,
+        "fmax_initial": 2.9600056537068222,
+        "fmax_final": 0.00831358156337815,
+        "steps_to_fmax_0.05": 8,
+        "cpu_s_to_fmax_0.05": 176.94938972600005,
+        "wall_s_to_fmax_0.05": 177.47904268000275,
+        "steps_to_fmax_0.01": 16,
+        "cpu_s_to_fmax_0.01": 353.9891265970001,
+        "wall_s_to_fmax_0.01": 355.0498018919898
+      },
+      "Vac_Si+Int_C": {
+        "atoms": 576,
+        "converged": false,
+        "steps": 3000,
+        "wall_s": 65893.64801052999,
+        "cpu_s": 65702.023994371,
+        "wall_s_per_step": 21.96454933684333,
+        "energy": -4337.103503454161,
+        "fmax_initial": 4.124395440313697,
+        "fmax_final": 0.6480102893888929
+      }
+    }
+  }
+}
